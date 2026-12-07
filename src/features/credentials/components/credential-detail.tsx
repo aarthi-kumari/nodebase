@@ -1,13 +1,14 @@
 "use client";
 
 import { format, formatDistanceToNow } from "date-fns";
-import { ArrowLeftIcon, FolderOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { FolderOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
 import { useState } from "react";
 
 import { EntityContainer } from "@/components/entity-components";
+import { usePageBreadcrumbs } from "@/components/page-breadcrumbs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +37,11 @@ export const CredentialDetail = ({ credentialId }: { credentialId: string }) => 
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  usePageBreadcrumbs([
+    { label: "Credentials", href: "/credentials" },
+    { label: credential?.name ?? "Credential" },
+  ]);
+
   if (!credential) {
     notFound();
   }
@@ -57,23 +63,10 @@ export const CredentialDetail = ({ credentialId }: { credentialId: string }) => 
   };
 
   return (
-    <EntityContainer className="space-y-6">
-      <div className="flex flex-col gap-4">
-        <Button variant="ghost" size="sm" className="w-fit gap-2 px-0" asChild>
-          <Link href="/credentials">
-            <ArrowLeftIcon className="size-4" />
-            Back to credentials
-          </Link>
-        </Button>
-
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <EntityContainer className="space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-                {credential.name}
-              </h1>
-              <Badge variant="secondary">{typeLabel}</Badge>
-            </div>
+            <Badge variant="secondary">{typeLabel}</Badge>
             <p className="font-mono text-sm text-muted-foreground">
               {credential.maskedValue}
             </p>
@@ -88,7 +81,6 @@ export const CredentialDetail = ({ credentialId }: { credentialId: string }) => 
               Delete
             </Button>
           </div>
-        </div>
       </div>
 
       <section className="grid gap-4 rounded-xl border bg-card p-5 text-sm sm:grid-cols-2">

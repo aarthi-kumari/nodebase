@@ -13,21 +13,7 @@ import {
 } from "@/components/entity-components";
 import { Badge } from "@/components/ui/badge";
 import { useSuspenseExecutions } from "../hooks/use-executions";
-
-const statusVariant = (
-  status: string,
-): "default" | "secondary" | "destructive" | "outline" => {
-  switch (status) {
-    case "SUCCESS":
-      return "default";
-    case "FAILED":
-      return "destructive";
-    case "RUNNING":
-      return "secondary";
-    default:
-      return "outline";
-  }
-};
+import { EXECUTION_TRIGGER_LABELS, executionStatusVariant } from "../lib/status";
 
 const ExecutionsList = () => {
   const { data: executions } = useSuspenseExecutions();
@@ -48,28 +34,31 @@ const ExecutionsList = () => {
         <Link
           key={execution.id}
           href={`/executions/${execution.id}`}
-          className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm transition-colors hover:bg-accent/30"
+          className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:bg-accent/40"
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate font-medium">
-                {execution.workflow.name}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {formatDistanceToNow(new Date(execution.startedAt), {
-                  addSuffix: true,
-                })}
-              </p>
-            </div>
-            <Badge variant={statusVariant(execution.status)}>
-              {execution.status}
-            </Badge>
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <HistoryIcon className="size-4" />
           </div>
-          {execution.error ? (
-            <p className="line-clamp-2 text-xs text-destructive">
-              {execution.error}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">
+              {execution.workflow.name}
             </p>
-          ) : null}
+            <p className="truncate text-xs text-muted-foreground">
+              {formatDistanceToNow(new Date(execution.startedAt), {
+                addSuffix: true,
+              })}
+              {" · "}
+              {EXECUTION_TRIGGER_LABELS[execution.trigger]}
+            </p>
+            {execution.error ? (
+              <p className="line-clamp-1 text-xs text-destructive">
+                {execution.error}
+              </p>
+            ) : null}
+          </div>
+          <Badge variant={executionStatusVariant(execution.status)}>
+            {execution.status}
+          </Badge>
         </Link>
       ))}
     </EntityGrid>
@@ -78,19 +67,16 @@ const ExecutionsList = () => {
 
 export const ExecutionsView = () => {
   return (
-    <EntityContainer className="space-y-6">
-      <EntityHeader
-        title="Executions"
-        description="History of workflow runs"
-      />
+    <EntityContainer className="space-y-3">
+      <EntityHeader description="History of workflow runs" />
       <ExecutionsList />
     </EntityContainer>
   );
 };
 
 export const ExecutionsLoading = () => (
-  <EntityContainer className="space-y-6">
-    <EntityHeader title="Executions" description="History of workflow runs" />
+  <EntityContainer className="space-y-3">
+    <EntityHeader description="History of workflow runs" />
     <EntityLoading count={6} />
   </EntityContainer>
 );

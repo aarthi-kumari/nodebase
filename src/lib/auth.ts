@@ -2,7 +2,7 @@ import { checkout, polar, portal } from "@polar-sh/better-auth"
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "@/lib/db";
-import { polarClient } from "./polar";
+import { polarClient, POLAR_PRO_PRODUCT_ID } from "./polar";
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
@@ -11,6 +11,18 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
         autoSignIn: true,
+        maxPasswordLength: 128,
+    },
+    // Stored in Postgres so limits survive restarts and are shared across instances.
+    rateLimit: {
+        enabled: true,
+        storage: "database",
+        window: 60,
+        max: 100,
+        customRules: {
+            "/sign-up/email": { window: 60 * 60, max: 5 },
+            "/sign-in/email": { window: 60, max: 10 },
+        },
     },
     plugins: [
         polar({
@@ -20,7 +32,7 @@ export const auth = betterAuth({
                 checkout({
                     products: [
                         {
-                            productId: "48f2e04c-48b7-41f9-9fd0-a771af7e37e9",
+                            productId: POLAR_PRO_PRODUCT_ID,
                             slug: "pro",
                         }
                     ],

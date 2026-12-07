@@ -1,6 +1,7 @@
 import { NodeType } from "@/features/workflows/lib/node-types";
 
 export const CREDENTIAL_TYPE_LABELS = {
+  GROQ: "Groq",
   OPENAI: "OpenAI",
   ANTHROPIC: "Anthropic",
   GEMINI: "Google Gemini",
@@ -21,6 +22,8 @@ export const nodeTypeToCredentialType = (
   nodeType: NodeType,
 ): CredentialTypeName | null => {
   switch (nodeType) {
+    case NodeType.GROQ:
+      return "GROQ";
     case NodeType.OPENAI:
       return "OPENAI";
     case NodeType.ANTHROPIC:
@@ -31,8 +34,16 @@ export const nodeTypeToCredentialType = (
       return "DISCORD";
     case NodeType.SLACK:
       return "SLACK";
-    default:
+    case NodeType.MANUAL_TRIGGER:
+    case NodeType.WEBHOOK_TRIGGER:
+    case NodeType.SCHEDULE_TRIGGER:
+    case NodeType.HTTP_REQUEST:
+    case NodeType.CONDITION:
       return null;
+    default: {
+      const exhaustive: never = nodeType;
+      return exhaustive;
+    }
   }
 };
 

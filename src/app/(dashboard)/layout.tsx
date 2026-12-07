@@ -4,9 +4,11 @@ import { AppSidebar } from "@/components/app-sidebar"
 
 const Layout = ({children}:{children: React.ReactNode}) => {
     return (
-        <SidebarProvider>
+        <SidebarProvider
+            style={{ "--sidebar-width": "13rem" } as React.CSSProperties}
+        >
             <AppSidebar />
-            <SidebarInset className="flex min-h-0 flex-1 flex-col bg-accent/20">
+            <SidebarInset className="flex h-svh min-h-0 flex-1 flex-col overflow-hidden bg-accent/20">
             {children}
             </SidebarInset>
         </SidebarProvider>

@@ -1,14 +1,24 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+
 import {
   getNodesByCategory,
   isTriggerNodeType,
   NODE_CATEGORIES,
   type NodeType,
 } from "../../lib/node-types";
+import { NodeIconTile } from "../node-icon-tile";
+
+export const NODE_DRAG_TYPE = "application/reactflow";
 
 type NodeSelectorProps = {
   onSelect: (type: NodeType) => void;
@@ -22,16 +32,14 @@ export const NodeSelector = ({
   hasTrigger = false,
 }: NodeSelectorProps) => {
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r bg-background">
-      <div className="border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">Nodes</h2>
-        <p className="text-xs text-muted-foreground">
-          Click to add to the canvas
-        </p>
+    <aside className="flex w-60 shrink-0 flex-col border-r bg-background">
+      <div className="border-b px-3 py-2">
+        <h2 className="text-sm font-medium">Nodes</h2>
+        <p className="text-xs text-muted-foreground">Drag onto the canvas</p>
       </div>
-      <ScrollArea className="flex-1">
-        <div className="space-y-4 p-3">
-          {NODE_CATEGORIES.map((category, index) => {
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-col gap-3 p-2">
+          {NODE_CATEGORIES.map((category) => {
             const nodes = getNodesByCategory(category);
 
             if (nodes.length === 0) {
@@ -39,41 +47,47 @@ export const NodeSelector = ({
             }
 
             return (
-              <div key={category}>
-                {index > 0 ? <Separator className="mb-4" /> : null}
-                <p className="mb-2 px-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <div key={category} className="flex flex-col gap-0.5">
+                <p className="px-2 py-1 text-[0.625rem] font-medium tracking-wide text-muted-foreground uppercase">
                   {category}
                 </p>
-                <div className="space-y-1">
-                  {nodes.map((node) => {
-                    const Icon = node.icon;
+                {nodes.map((node) => {
+                  const unavailable =
+                    disabled || (hasTrigger && isTriggerNodeType(node.type));
 
-                    return (
-                      <Button
-                        key={node.type}
-                        variant="ghost"
-                        className="h-auto w-full justify-start gap-3 px-2 py-2"
-                        disabled={
-                          disabled ||
-                          (hasTrigger && isTriggerNodeType(node.type))
+                  return (
+                    <Item
+                      key={node.type}
+                      size="xs"
+                      role="button"
+                      tabIndex={unavailable ? -1 : 0}
+                      draggable={!unavailable}
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData(NODE_DRAG_TYPE, node.type);
+                        event.dataTransfer.effectAllowed = "move";
+                      }}
+                      onClick={() => {
+                        if (!unavailable) {
+                          onSelect(node.type);
                         }
-                        onClick={() => onSelect(node.type)}
-                      >
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted">
-                          <Icon className="size-4 text-muted-foreground" />
-                        </div>
-                        <div className="min-w-0 text-left">
-                          <p className="truncate text-sm font-medium">
-                            {node.label}
-                          </p>
-                          <p className="line-clamp-1 text-xs text-muted-foreground">
-                            {node.description}
-                          </p>
-                        </div>
-                      </Button>
-                    );
-                  })}
-                </div>
+                      }}
+                      className={cn(
+                        "cursor-grab active:cursor-grabbing",
+                        unavailable && "pointer-events-none opacity-40",
+                      )}
+                    >
+                      <ItemMedia>
+                        <NodeIconTile type={node.type} />
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle>{node.label}</ItemTitle>
+                        <ItemDescription className="line-clamp-1">
+                          {node.description}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  );
+                })}
               </div>
             );
           })}

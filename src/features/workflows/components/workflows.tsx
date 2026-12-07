@@ -59,7 +59,7 @@ const WorkflowCard = ({ workflow }: { workflow: WorkflowListItem }) => {
         href={`/workflows/${workflow.id}`}
         title={workflow.name}
         subtitle={`Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
-        media={<FolderOpenIcon className="size-5 text-muted-foreground" />}
+        media={<FolderOpenIcon />}
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -148,16 +148,11 @@ const WorkflowsListContent = () => {
 
 export const WorkflowsView = () => {
   return (
-    <EntityContainer className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-            Workflows
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Create and manage your workflows
-          </p>
-        </div>
+    <EntityContainer className="space-y-3">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          Create and manage your workflows
+        </p>
         <CreateWorkflowDialog>
           <Button className="shrink-0">
             <PlusIcon />

@@ -1,7 +1,10 @@
 import "server-only";
 
 import prisma from "@/lib/db";
-import { decryptCredentialValue } from "@/lib/credentials-crypto";
+import {
+  decryptCredentialValue,
+  encryptCredentialValue,
+} from "@/lib/credentials-crypto";
 
 export const getCredentialValue = async (
   userId: string,
@@ -15,5 +18,14 @@ export const getCredentialValue = async (
     throw new Error("Credential not found.");
   }
 
-  return decryptCredentialValue(credential.value);
+  const { value, isLegacy } = decryptCredentialValue(credential.value);
+
+  if (isLegacy) {
+    await prisma.credential.update({
+      where: { id: credential.id },
+      data: { value: encryptCredentialValue(value) },
+    });
+  }
+
+  return value;
 };

@@ -7,20 +7,20 @@ import * as Sentry from "@sentry/nextjs";
 Sentry.init({
   dsn: "https://6266e9eeb2bc4c48caaf657673efde0a@o4511387329036288.ingest.us.sentry.io/4511387367768064",
 
-  // Add optional integrations for additional features
+  // Replays mask all text and block media so prompts, payloads and keys aren't recorded.
   integrations: [
-    Sentry.replayIntegration(),
+    Sentry.replayIntegration({ maskAllText: true, maskAllInputs: true, blockAllMedia: true }),
   ],
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
+  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1,
+  sendDefaultPii: false,
   // Enable logs to be sent to Sentry
   enableLogs: true,
 
   // Define how likely Replay events are sampled.
   // This sets the sample rate to be 10%. You may want this to be 100% while
   // in development and sample at a lower rate in production
-  replaysSessionSampleRate: 0.1,
+  replaysSessionSampleRate: process.env.NODE_ENV === "production" ? 0.01 : 0.1,
 
   // Define how likely Replay events are sampled when an error occurs.
   replaysOnErrorSampleRate: 1.0,

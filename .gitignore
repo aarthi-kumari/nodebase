@@ -29,12 +29,16 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+mprocs.log
 
 # env files (can opt-in for committing if needed)
 .env*
 
 # vercel
 .vercel
+
+# Inngest CLI binary installed into the repo root
+/inngest
 
 # typescript
 *.tsbuildinfo

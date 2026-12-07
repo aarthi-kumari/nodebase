@@ -23,14 +23,13 @@ export const EntityContainer = ({
   className?: string;
 }) => {
   return (
-    <div className={cn("mx-auto w-full max-w-screen-xl p-4 md:p-6", className)}>
+    <div className={cn("w-full px-4 py-3", className)}>
       {children}
     </div>
   );
 };
 
 type EntityHeaderProps = {
-  title: string;
   description?: string;
   newButtonLabel?: string;
   disabled?: boolean;
@@ -42,7 +41,6 @@ type EntityHeaderProps = {
 );
 
 export const EntityHeader = ({
-  title,
   description,
   newButtonLabel = "New",
   disabled,
@@ -51,15 +49,12 @@ export const EntityHeader = ({
   newButtonHref,
 }: EntityHeaderProps) => {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-          {title}
-        </h1>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {description ? (
+        <p className="text-sm text-muted-foreground">{description}</p>
+      ) : (
+        <span />
+      )}
       {onNew ? (
         <Button
           onClick={onNew}
@@ -92,7 +87,7 @@ export const EntityGrid = ({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+        "grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3",
         className,
       )}
     >
@@ -119,26 +114,23 @@ export const EntityCard = ({
   return (
     <div
       className={cn(
-        "group relative flex flex-col rounded-xl border bg-card shadow-sm transition-colors hover:bg-accent/30",
+        "group relative flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:bg-accent/40",
         className,
       )}
     >
-      <Link href={href} className="flex flex-1 flex-col gap-4 p-5">
-        {media ? (
-          <div className="flex size-10 items-center justify-center rounded-lg border bg-muted">
-            {media}
-          </div>
-        ) : null}
-        <div className="flex min-w-0 flex-col gap-1 pr-8">
-          <h3 className="truncate font-medium">{title}</h3>
-          {subtitle ? (
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          ) : null}
+      <Link href={href} className="absolute inset-0 cursor-pointer rounded-lg" aria-label={title} />
+      {media ? (
+        <div className="relative flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4">
+          {media}
         </div>
-      </Link>
-      {actions ? (
-        <div className="absolute top-3 right-3">{actions}</div>
       ) : null}
+      <div className="relative min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium">{title}</h3>
+        {subtitle ? (
+          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+        ) : null}
+      </div>
+      {actions ? <div className="relative z-10 shrink-0">{actions}</div> : null}
     </div>
   );
 };
