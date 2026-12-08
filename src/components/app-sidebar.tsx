@@ -1,8 +1,10 @@
 "use client";
 
 import{
+    CalendarClockIcon,
     CreditCardIcon,
     FolderOpenIcon,
+    GaugeIcon,
     HistoryIcon,
     KeyIcon,
     LogOutIcon,
@@ -23,9 +25,9 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
-import { on } from "events";
 import { useRouter } from "next/navigation";
 import { useHasActiveSubscription } from "@/features/subscriptions/hooks/use-subscription";
+import { useUpgradeCheckout } from "@/features/subscriptions/hooks/use-upgrade-checkout";
 
 const menuItems = [
     {
@@ -45,7 +47,17 @@ const menuItems = [
                 title: "Executions",
                 icon: HistoryIcon,
                 url: "/executions",
-            }
+            },
+            {
+                title: "Schedules",
+                icon: CalendarClockIcon,
+                url: "/schedules",
+            },
+            {
+                title: "Usage",
+                icon: GaugeIcon,
+                url: "/usage",
+            },
         ],
     }
 ];
@@ -54,21 +66,29 @@ export const AppSidebar = () => {
     const pathname = usePathname();
     const router = useRouter();
     const { hasActiveSubscription, isLoading } = useHasActiveSubscription();
+    const { startCheckout, isPending: isCheckoutPending } = useUpgradeCheckout();
 
 
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild className="gap-x-4 h-10 px-4">
-                            <Link href="/" prefetch>
-                                <Image src="/logos/logo.svg" alt="Nodebase" width={30} height={30} />
-                                <span className="font-semibold text-sm">Nodebase</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+                <Link
+                    href="/"
+                    prefetch
+                    title="Nodebase"
+                    className="flex h-10 items-center gap-2 rounded-lg border bg-sidebar-accent/70 px-2 text-sm font-medium hover:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:px-0"
+                >
+                    <Image
+                        src="/logos/logo.svg"
+                        alt=""
+                        width={78}
+                        height={32}
+                        className="h-4 w-auto shrink-0 group-data-[collapsible=icon]:h-3"
+                    />
+                    <span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">
+                        Nodebase
+                    </span>
+                </Link>
             </SidebarHeader>
             <SidebarContent>
                 {menuItems.map((group) => (
@@ -85,7 +105,6 @@ export const AppSidebar = () => {
                                         : pathname.startsWith(item.url)
                                     }
                                     asChild
-                                    className="gap-x-4 h-10 px-4"
                                     >
                                         <Link href={item.url} prefetch>
                                             <item.icon className="size-4" />
@@ -106,8 +125,8 @@ export const AppSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             tooltip="Upgrade to Pro"
-                            className="gap-x-4 h-10 px-4"
-                            onClick={() => authClient.checkout({slug: "pro"})}
+                            disabled={isCheckoutPending}
+                            onClick={() => void startCheckout()}
                         >
                             <StarIcon className="h-4 w-4" />
                             <span>Upgrade to Pro</span>
@@ -118,7 +137,6 @@ export const AppSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             tooltip="Billing portal"
-                            className="gap-x-4 h-10 px-4"
                             onClick={() => authClient.customer.portal()}
                         >
                             <CreditCardIcon className="h-4 w-4" />
@@ -131,7 +149,7 @@ export const AppSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             tooltip="Sign out"
-                            className="gap-x-4 h-10 px-4"
+                            variant="destructive"
                             onClick={() => authClient.signOut({
                                 fetchOptions: {
                                     onSuccess: () => {

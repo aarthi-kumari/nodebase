@@ -74,7 +74,7 @@ const CredentialCard = ({ credential }: { credential: CredentialItem }) => {
         href={`/credentials/${credential.id}`}
         title={credential.name}
         subtitle={`${typeLabel} · ${credential.maskedValue}`}
-        media={<KeyIcon className="size-5 text-muted-foreground" />}
+        media={<KeyIcon />}
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -179,16 +179,11 @@ const CredentialsList = () => {
 
 export const CredentialsView = () => {
   return (
-    <EntityContainer className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-            Credentials
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Securely store API keys and webhooks for your workflows
-          </p>
-        </div>
+    <EntityContainer className="space-y-3">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          Securely store API keys and webhooks for your workflows
+        </p>
         <CreateCredentialDialog>
           <Button className="shrink-0">
             <PlusIcon />
@@ -204,10 +199,7 @@ export const CredentialsView = () => {
 };
 
 export const CredentialsLoading = () => (
-  <EntityContainer className="space-y-6">
-    <header>
-      <h1 className="text-xl font-semibold">Credentials</h1>
-    </header>
+  <EntityContainer className="space-y-3">
     <EntityLoading count={6} />
   </EntityContainer>
 );

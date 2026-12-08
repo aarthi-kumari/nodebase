@@ -19,6 +19,8 @@ import {
 } from "@/features/credentials/lib/credential-types";
 import { NodeType } from "../../lib/node-types";
 
+const AI_CREDENTIAL_TYPES = new Set(["GROQ", "OPENAI", "ANTHROPIC", "GEMINI"]);
+
 type CredentialSelectorProps = {
   nodeType: NodeType;
   value?: string;
@@ -58,7 +60,11 @@ export const CredentialSelector = ({
           <SelectValue placeholder="Select credential" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">None (use env variable)</SelectItem>
+          <SelectItem value="none">
+            {AI_CREDENTIAL_TYPES.has(credentialType)
+              ? "Built-in key (Pro plan)"
+              : "None"}
+          </SelectItem>
           {filtered.map((credential) => (
             <SelectItem key={credential.id} value={credential.id}>
               {credential.name} ({credential.maskedValue})

@@ -1,4 +1,4 @@
-import { PrismaClient } from "@/generated/prisma";
+import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const globalForPrisma = globalThis as unknown as {
@@ -14,11 +14,10 @@ const createPrismaClient = () =>
     adapter: new PrismaPg({ connectionString }),
   });
 
-const isPrismaClientStale = (client: PrismaClient) => {
-  const delegate = (client as PrismaClient & { credential?: { findMany?: unknown } })
-    .credential;
-  return typeof delegate?.findMany !== "function";
-};
+// After `prisma generate`, hot reload loads a new PrismaClient class; a client
+// cached from the old class doesn't know about new models or fields.
+const isPrismaClientStale = (client: PrismaClient) =>
+  !(client instanceof PrismaClient);
 
 const prisma =
   globalForPrisma.prisma && !isPrismaClientStale(globalForPrisma.prisma)

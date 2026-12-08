@@ -1,9 +1,9 @@
 import { serve } from "inngest/next";
 import { inngest } from "@/inngest/client";
-import { execute } from "@/inngest/functions";
 import { executeWorkflow } from "@/inngest/functions/execute-workflow";
+import { runScheduledWorkflows } from "@/inngest/functions/run-scheduled-workflows";
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [execute, executeWorkflow],
+  functions: [executeWorkflow, runScheduledWorkflows],
 });

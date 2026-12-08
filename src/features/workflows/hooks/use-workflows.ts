@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { usePlanErrorToast } from "@/features/subscriptions/hooks/use-plan-error-toast";
 import { useTRPC } from "@/trpc/client";
 
 export type WorkflowListItem = {
@@ -26,6 +27,7 @@ export const useCreateWorkflow = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const showError = usePlanErrorToast();
 
   return useMutation({
     ...trpc.workflows.create.mutationOptions(),
@@ -33,11 +35,12 @@ export const useCreateWorkflow = () => {
       await queryClient.invalidateQueries(
         trpc.workflows.getMany.queryOptions(),
       );
+      await queryClient.invalidateQueries(trpc.usage.get.queryOptions());
       toast.success("Workflow created");
       router.push(`/workflows/${workflow.id}`);
     },
     onError: (error) => {
-      toast.error(error.message);
+      showError(error.message);
     },
   });
 };
@@ -52,6 +55,7 @@ export const useRemoveWorkflow = () => {
       await queryClient.invalidateQueries(
         trpc.workflows.getMany.queryOptions(),
       );
+      await queryClient.invalidateQueries(trpc.usage.get.queryOptions());
       toast.success("Workflow deleted");
     },
     onError: (error) => {

@@ -1,8 +1,12 @@
+import * as Sentry from "@sentry/nextjs";
+import { TRPCError } from "@trpc/server";
+import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import { NextResponse } from "next/server";
 
 import { parseWorkflowNodes } from "@/features/workflows/lib/graph";
 import { NodeType } from "@/features/workflows/lib/node-types";
 import { startWorkflowExecution } from "@/features/workflows/lib/start-workflow-execution";
+import { isPlanLimitMessage } from "@/features/subscriptions/lib/plan-limits";
 import prisma from "@/lib/db";
 import {
   parseWebhookRequestBody,
@@ -24,6 +28,10 @@ const getProvidedSecret = (request: Request) => {
   return null;
 };
 
+// Same response for unknown workflows and wrong secrets, so IDs can't be probed.
+const unauthorized = () =>
+  NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
 export async function POST(
   request: Request,
   context: { params: Promise<{ workflowId: string }> },
@@ -34,12 +42,11 @@ export async function POST(
     where: { id: workflowId },
   });
 
-  if (!workflow) {
-    return NextResponse.json({ error: "Workflow not found" }, { status: 404 });
-  }
-
-  if (!verifyWebhookSecret(getProvidedSecret(request), workflow.webhookSecret)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (
+    !workflow ||
+    !verifyWebhookSecret(getProvidedSecret(request), workflow.webhookSecret)
+  ) {
+    return unauthorized();
   }
 
   const nodes = parseWorkflowNodes(workflow.nodes);
@@ -60,7 +67,7 @@ export async function POST(
     body = await parseWebhookRequestBody(request);
   } catch (error) {
     if (error instanceof WebhookBodyError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ error: error.message }, { status: error.status });
     }
     throw error;
   }
@@ -69,7 +76,7 @@ export async function POST(
     const execution = await startWorkflowExecution({
       workflowId: workflow.id,
       userId: workflow.userId,
-      trigger: "webhook",
+      trigger: "WEBHOOK",
       input: body ?? {},
     });
 
@@ -78,9 +85,17 @@ export async function POST(
       executionId: execution.id,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to start workflow";
+    if (error instanceof TRPCError) {
+      const status = isPlanLimitMessage(error.message)
+        ? 402
+        : getHTTPStatusCodeFromError(error);
+      return NextResponse.json({ error: error.message }, { status });
+    }
 
-    return NextResponse.json({ error: message }, { status: 400 });
+    Sentry.captureException(error);
+    return NextResponse.json(
+      { error: "Failed to start workflow" },
+      { status: 500 },
+    );
   }
 }

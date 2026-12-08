@@ -39,7 +39,7 @@ export const CreateCredentialDialog = ({
   const createCredential = useCreateCredential();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const [type, setType] = useState<string>("OPENAI");
+  const [type, setType] = useState<string>("GROQ");
   const [value, setValue] = useState("");
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -56,7 +56,7 @@ export const CreateCredentialDialog = ({
           setOpen(false);
           setName("");
           setValue("");
-          setType("OPENAI");
+          setType("GROQ");
         },
       },
     );

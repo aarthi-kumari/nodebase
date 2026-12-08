@@ -1,0 +1,4 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "pnpm prisma generate && DATABASE_URL=\"$DIRECT_URL\" pnpm prisma migrate deploy && pnpm build"
+}

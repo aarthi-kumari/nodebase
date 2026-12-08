@@ -10,12 +10,25 @@ import prisma from "@/lib/db";
 import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
 
 const credentialTypeSchema = z.enum([
+  "GROQ",
   "OPENAI",
   "ANTHROPIC",
   "GEMINI",
   "DISCORD",
   "SLACK",
 ]);
+
+const credentialNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Name is required.")
+  .max(100, "Name must be 100 characters or fewer.");
+
+const credentialValueSchema = z
+  .string()
+  .trim()
+  .min(1, "Value is required.")
+  .max(4096, "Value must be 4096 characters or fewer.");
 
 const toPublicCredential = (credential: {
   id: string;
@@ -79,9 +92,9 @@ export const credentialsRouter = createTRPCRouter({
   create: protectedProcedure
     .input(
       z.object({
-        name: z.string().min(1),
+        name: credentialNameSchema,
         type: credentialTypeSchema,
-        value: z.string().min(1),
+        value: credentialValueSchema,
       }),
     )
     .mutation(({ ctx, input }) => {
@@ -108,8 +121,8 @@ export const credentialsRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string(),
-        name: z.string().min(1).optional(),
-        value: z.string().min(1).optional(),
+        name: credentialNameSchema.optional(),
+        value: credentialValueSchema.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {

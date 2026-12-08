@@ -78,18 +78,33 @@ model Verification {
   @@map("verification")
 }
 
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
 model workflow{
   id String @id @default(cuid())
   name String
   nodes Json @default("[]")
   edges Json @default("[]")
   webhookSecret String? @unique
+  scheduleCron String?
+  scheduleTimezone String?
+  scheduleEnabled Boolean @default(true)
+  nextRunAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   userId String
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   executions execution[]
+
+  @@index([nextRunAt])
 }
 
 enum ExecutionStatus {
@@ -99,9 +114,16 @@ enum ExecutionStatus {
   FAILED
 }
 
+enum ExecutionTrigger {
+  MANUAL
+  WEBHOOK
+  SCHEDULE
+}
+
 model execution {
   id String @id @default(cuid())
   status ExecutionStatus @default(PENDING)
+  trigger ExecutionTrigger @default(MANUAL)
   error String?
   logs Json @default("[]")
   input Json?
@@ -116,10 +138,12 @@ model execution {
 
   @@index([workflowId])
   @@index([userId])
+  @@index([userId, startedAt])
   @@map("execution")
 }
 
 enum CredentialType {
+  GROQ
   OPENAI
   ANTHROPIC
   GEMINI
